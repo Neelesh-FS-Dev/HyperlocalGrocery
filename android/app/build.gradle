@@ -1,6 +1,8 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+// Firebase google-services plugin (requires android/app/google-services.json)
+apply plugin: "com.google.gms.google-services"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -111,9 +113,16 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
+    // Firebase BoM — keeps @react-native-firebase native versions aligned.
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
     }
 }
+
+// Bundle the MaterialCommunityIcons (and other) fonts shipped with
+// react-native-vector-icons.
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")

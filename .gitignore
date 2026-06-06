@@ -41,6 +41,16 @@ node_modules/
 npm-debug.log
 yarn-error.log
 
+# Firebase native config — keep secrets out of git (commit the *.example files).
+android/app/google-services.json
+ios/HyperlocalGrocery/GoogleService-Info.plist
+ios/GoogleService-Info.plist
+functions/lib/
+functions/.env
+functions/.secret.local
+.firebase/
+firebase-debug.log
+
 # fastlane
 #
 # It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the

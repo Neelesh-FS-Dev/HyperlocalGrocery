@@ -5,8 +5,30 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+# Helper to require node-resolved Ruby scripts (used by react-native-permissions).
+def node_require(script)
+  require Pod::Executable.execute_command('node', ['-p',
+    "require.resolve(
+      '#{script}',
+      {paths: [process.argv[1]]},
+    )", __dir__]).strip
+end
+
+# react-native-permissions iOS setup — only the handlers we actually use.
+node_require('react-native-permissions/scripts/setup.rb')
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
+
+# @react-native-firebase requires its pods to be built as static frameworks.
+
+setup_permissions([
+  'LocationWhenInUse',
+  'LocationAlways',
+  'Camera',
+  'PhotoLibrary',
+  'Notifications',
+])
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
@@ -16,6 +38,8 @@ end
 
 target 'HyperlocalGrocery' do
   config = use_native_modules!
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
 
   use_react_native!(
     :path => config[:reactNativePath],

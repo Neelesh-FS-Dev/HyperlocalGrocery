@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isUser(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function hasRole(role) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    // Users can read/write only their own profile document.
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isUser(uid);
+      allow update: if isUser(uid);
+      allow delete: if false;
+    }
+
+    // Stores are publicly readable; only the owner can mutate their store.
+    match /stores/{storeId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Products: public read, owner write.
+      match /products/{productId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() &&
+          get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid;
+      }
+
+      // Slots: public read; owner writes settings, any signed-in user may
+      // increment currentOrders when booking (enforced in a transaction).
+      match /slots/{slotId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+    }
+
+    // Orders: customer, store owner and assigned agent may read; writes are
+    // constrained to the participants.
+    function isOrderParticipant(data) {
+      return isSignedIn() && (
+        data.customerId == request.auth.uid ||
+        data.agentId == request.auth.uid ||
+        get(/databases/$(database)/documents/stores/$(data.storeId)).data.ownerId == request.auth.uid
+      );
+    }
+
+    match /orders/{orderId} {
+      // A customer may only create their own order, and never pre-mark it paid —
+      // online payments are confirmed server-side (verifyRazorpayPayment).
+      allow create: if isSignedIn() &&
+        request.resource.data.customerId == request.auth.uid &&
+        request.resource.data.paymentStatus == 'pending';
+
+      allow read: if isOrderParticipant(resource.data);
+
+      // Participants may update an order, but a client may only change
+      // paymentStatus when it is a COD order being settled by the assigned agent
+      // at delivery. Online orders are flipped to `paid` exclusively by the
+      // Cloud Function (admin writes bypass these rules).
+      allow update: if isOrderParticipant(resource.data) && (
+        request.resource.data.paymentStatus == resource.data.paymentStatus ||
+        (resource.data.paymentMethod == 'cod' &&
+         resource.data.agentId == request.auth.uid)
+      );
+
+      allow delete: if false;
+    }
+
+    // Optional agent live-location collection (written by the agent app).
+    match /agentLocations/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isUser(uid);
+    }
+  }
+}

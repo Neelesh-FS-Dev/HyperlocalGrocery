@@ -34,7 +34,49 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>KiranaGo uses your location to find nearby stores and deliver orders to you.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>KiranaGo uses your location to track deliveries in real time.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>KiranaGo needs camera access to take product photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>KiranaGo needs photo library access to upload product images.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>KiranaGo needs permission to save images to your photo library.</string>
+	<!-- Razorpay UPI Intent: lets Checkout list installed UPI apps (GPay, PhonePe, …). -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tez</string>
+		<string>phonepe</string>
+		<string>paytmmp</string>
+		<string>credpay</string>
+		<string>mobikwik</string>
+		<string>in.fampay.app</string>
+		<string>bhim</string>
+		<string>amazonpay</string>
+		<string>navi</string>
+		<string>kiwi</string>
+		<string>payzapp</string>
+		<string>jupiter</string>
+		<string>omnicard</string>
+		<string>icici</string>
+		<string>popclubapp</string>
+		<string>sbiyono</string>
+		<string>myjio</string>
+		<string>slice-upi</string>
+		<string>bobupi</string>
+		<string>shriramone</string>
+		<string>indusmobile</string>
+		<string>whatsapp</string>
+		<string>kotakbank</string>
+	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>MaterialCommunityIcons.ttf</string>
+		<string>MaterialIcons.ttf</string>
+		<string>Ionicons.ttf</string>
+		<string>FontAwesome.ttf</string>
+	</array>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
